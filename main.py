@@ -8,7 +8,10 @@ swans do block roads, and in Britain they are protected birds you
 genuinely cannot just shove aside, so the line sounds like something a
 person would actually say to a boss while stretching the truth as far
 as it will go - and "legally" smuggles a second joke into the same
-clause. The strongest word, the legal punch, lands last.
+clause. The strongest word, the legal punch, lands last. The em
+dash after "late" is the spoken pause of someone about to deliver
+the excuse; a colon would flatten that beat, so the dash stays
+even though it costs 2 extra bytes.
 
 Usage:
     python3 main.py                  # write the line to /output/entry.txt
@@ -157,7 +160,10 @@ def gate_ok(line):
     the length check and surprise the sealed scorer (the pick and
     every contender are plain printable text, so this changes
     nothing for them). No links, images or markup are allowed by
-    the brief, so a line containing "http" or "<" is refused.
+    the brief, so a line containing "http", "www." or angle brackets
+    is refused - a bare "www." is still a link, and the pick carries
+    none of them. The pick carries exactly one em dash, the spoken
+    pause after "late"; that is asserted in the self-test below.
     """
     if not line or not line.strip() or len(line) > 159:
         return False
@@ -165,7 +171,7 @@ def gate_ok(line):
         return False
     if any(ord(ch) < 32 for ch in line):
         return False
-    if "http" in line.lower() or "<" in line or ">" in line:
+    if "http" in line.lower() or "www." in line.lower() or "<" in line or ">" in line:
         return False
     return True
 
@@ -196,7 +202,12 @@ def self_check():
     # premise in its own words rather than asserting it in a comment.
     fresh_tokens = ("swan", "legally")
     fresh_premise = all(t in PICK.lower() for t in fresh_tokens)
-    ok = gate_ok(PICK) and PICK in CONTENDERS and contenders_ok and fresh_premise
+    # The pick's punctuation is part of the joke's delivery: exactly
+    # one em dash, the spoken pause after "late". A second dash (or
+    # none) would mean the line on disk is not the line that was
+    # drafted and picked.
+    one_dash = PICK.count("\u2014") == 1
+    ok = gate_ok(PICK) and PICK in CONTENDERS and contenders_ok and fresh_premise and one_dash
     digest = hashlib.sha256(PICK.encode("utf-8")).hexdigest()
     print("line: " + PICK)
     print("chars: %d  bytes: %d  words: %d"
